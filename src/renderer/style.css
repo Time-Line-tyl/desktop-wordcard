@@ -107,14 +107,6 @@ html, body {
   font-size: 13px;
 }
 
-.hint {
-  position: absolute;
-  bottom: 4px;
-  margin: 0;
-  font-size: 11px;
-  color: #5d6a82;
-}
-
 .back-head {
   display: flex;
   align-items: baseline;
