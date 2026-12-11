@@ -1,0 +1,19 @@
+{
+  "name": "wordcard",
+  "productName": "WordCard",
+  "version": "0.1.0",
+  "description": "Desktop word card widget for English vocabulary",
+  "private": true,
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/",
+    "fetch:wordbooks": "node scripts/fetch-wordbooks.mjs",
+    "icons": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/make-icons.ps1",
+    "dist": "electron-builder --win"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  }
+}

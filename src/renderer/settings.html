@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'" />
+  <link rel="stylesheet" href="settings.css" />
+  <title>WordCard 设置</title>
+</head>
+<body>
+  <h1>WordCard 设置</h1>
+  <section>
+    <h2>词库</h2>
+    <div id="books"></div>
+  </section>
+  <section>
+    <h2>显示与轮播</h2>
+    <label class="row"><span>自动轮播</span><input type="checkbox" id="autoRotate" /></label>
+    <label class="row"><span>轮播间隔</span><input type="range" id="rotateIntervalSec" min="5" max="60" step="1" /><output id="rotateOut"></output></label>
+    <label class="row"><span>窗口置顶</span><input type="checkbox" id="alwaysOnTop" /></label>
+    <label class="row"><span>不透明度</span><input type="range" id="opacity" min="40" max="100" step="5" /><output id="opacityOut"></output></label>
+    <label class="row"><span>卡片尺寸</span>
+      <select id="size">
+        <option value="compact">紧凑 300×200</option>
+        <option value="standard">标准 340×240</option>
+        <option value="large">大 400×300</option>
+      </select>
+    </label>
+  </section>
+  <section>
+    <h2>例句（Merriam-Webster）</h2>
+    <input type="text" id="mwApiKey" placeholder="粘贴 API Key，免费注册：dictionaryapi.com" />
+  </section>
+  <div class="footer">
+    <button id="save" class="primary">保存</button>
+    <button id="reset">重置学习进度</button>
+    <span id="status"></span>
+  </div>
+  <script src="settings.js"></script>
+</body>
+</html>

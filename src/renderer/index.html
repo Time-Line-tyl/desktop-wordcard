@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'" />
+  <link rel="stylesheet" href="style.css" />
+  <title>WordCard</title>
+</head>
+<body>
+  <div id="card" class="card">
+    <header class="topbar drag-region">
+      <span class="book-tag" id="book-tag"></span>
+      <div class="actions no-drag">
+        <button id="open-settings" title="设置">⚙</button>
+        <button id="hide-card" title="隐藏">×</button>
+      </div>
+    </header>
+    <div class="flip-area">
+      <div class="card-inner" id="card-inner">
+        <section class="face front">
+          <h1 id="word">加载中…</h1>
+          <p class="phonetic" id="phonetic"></p>
+          <p class="hint">点击卡片看释义</p>
+        </section>
+        <section class="face back">
+          <h2 id="back-word"></h2>
+          <ul class="translations" id="translations"></ul>
+          <div class="divider"></div>
+          <div class="examples" id="examples">暂无例句</div>
+        </section>
+      </div>
+    </div>
+    <footer class="rate-bar no-drag" id="rate-bar">
+      <button class="rate unknown" data-rating="unknown">不认识</button>
+      <button class="rate fuzzy" data-rating="fuzzy">模糊</button>
+      <button class="rate know" data-rating="know">认识</button>
+    </footer>
+  </div>
+  <div id="error-card" class="error-card hidden">词库文件缺失，请重新安装或运行 npm run fetch:wordbooks。</div>
+  <script src="app.js"></script>
+</body>
+</html>
