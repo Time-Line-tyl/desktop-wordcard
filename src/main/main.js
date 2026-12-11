@@ -21,6 +21,7 @@ const DEFAULT_CONFIG = {
   opacity: 0.9,
   size: 'standard',
   mwApiKey: '',
+  mwCollegiateKey: '',
   openAtLogin: false,
   windowBounds: null
 };
@@ -328,6 +329,7 @@ function start() {
   applyLoginItem();
   exampleService = createExampleService({
     getApiKey: () => config.mwApiKey || '',
+    getDictionaryApiKey: () => config.mwCollegiateKey || '',
     loadCache: () => store.load('example-cache', {}),
     saveCache: (data) => store.save('example-cache', data)
   });

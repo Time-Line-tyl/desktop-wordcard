@@ -19,6 +19,7 @@ const els = {
   size: document.getElementById('size'),
   openAtLogin: document.getElementById('openAtLogin'),
   mwApiKey: document.getElementById('mwApiKey'),
+  mwCollegiateKey: document.getElementById('mwCollegiateKey'),
   save: document.getElementById('save'),
   reset: document.getElementById('reset'),
   status: document.getElementById('status')
@@ -53,6 +54,7 @@ function fill(config) {
   els.size.value = config.size || 'standard';
   els.openAtLogin.checked = !!config.openAtLogin;
   els.mwApiKey.value = config.mwApiKey || '';
+  els.mwCollegiateKey.value = config.mwCollegiateKey || '';
   syncOutputs();
 }
 
@@ -80,7 +82,8 @@ els.save.addEventListener('click', async () => {
     opacity: Number(els.opacity.value) / 100,
     size: els.size.value,
     openAtLogin: els.openAtLogin.checked,
-    mwApiKey: els.mwApiKey.value.trim()
+    mwApiKey: els.mwApiKey.value.trim(),
+    mwCollegiateKey: els.mwCollegiateKey.value.trim()
   });
   if (result && result.ok) {
     fill(result.config);

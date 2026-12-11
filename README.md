@@ -16,9 +16,11 @@ A floating desktop word-card widget for Windows: bundled exam wordbooks, auto-ro
 
 ## Example Sentences API Key (free)
 
-1. Register at <https://dictionaryapi.com/register/index> (choose **Learner's Dictionary**).
-2. Copy the Learner's Dictionary API key from your account page.
-3. Card gear icon → Settings → paste the key → Save.
+1. Register at <https://dictionaryapi.com/register/index> and select **Learner's Dictionary** and **Collegiate Dictionary**.
+2. Copy both API keys from your account page.
+3. Card gear icon → Settings → paste the **Learner's** key (primary) and the **Collegiate** key (optional fallback) → Save.
+
+The Learner's Dictionary is queried first; when a word has no entry there, the app automatically falls back to the Collegiate Dictionary (wider headword coverage).
 
 ## Install / Run
 

@@ -28,6 +28,9 @@ input[type="text"] {
   font-size: 12px;
 }
 
+.stack { display: block; margin: 8px 0 12px; }
+.stack span { display: block; color: #6b7280; margin-bottom: 4px; }
+
 select { padding: 5px 8px; border: 1px solid #d5d9e2; border-radius: 6px; background: #fff; }
 
 .footer { margin-top: 18px; display: flex; align-items: center; gap: 10px; }

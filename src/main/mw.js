@@ -1,6 +1,9 @@
 'use strict';
 
-const API_BASE = 'https://www.dictionaryapi.com/api/v3/references/learners/json/';
+const API_BASES = {
+  learners: 'https://www.dictionaryapi.com/api/v3/references/learners/json/',
+  collegiate: 'https://www.dictionaryapi.com/api/v3/references/collegiate/json/'
+};
 
 const POS_MAP = {
   noun: 'n.',
@@ -63,15 +66,15 @@ function extractExamples(payload, max = 2) {
   return found.slice(0, max);
 }
 
-function createExampleService({ getApiKey, loadCache, saveCache, fetchImpl = globalThis.fetch, timeoutMs = 8000 }) {
+function createExampleService({ getApiKey, getDictionaryApiKey, loadCache, saveCache, fetchImpl = globalThis.fetch, timeoutMs = 8000 }) {
   const inflight = new Map();
 
-  async function requestWord(word, apiKey) {
+  async function requestWord(word, apiKey, base) {
     const attempts = [word];
     const lower = word.toLowerCase();
     if (lower !== word) attempts.push(lower);
     for (const attempt of attempts) {
-      const url = `${API_BASE}${encodeURIComponent(attempt)}?key=${encodeURIComponent(apiKey)}`;
+      const url = `${base}${encodeURIComponent(attempt)}?key=${encodeURIComponent(apiKey)}`;
       const response = await fetchImpl(url, { signal: AbortSignal.timeout(timeoutMs) });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const payload = await response.json();
@@ -84,6 +87,24 @@ function createExampleService({ getApiKey, loadCache, saveCache, fetchImpl = glo
     return { examples: [], status: 'none', pos: '' };
   }
 
+  async function lookup(word, learnerKey, collegiateKey) {
+    let primary = null;
+    if (learnerKey) primary = await requestWord(word, learnerKey, API_BASES.learners);
+    let secondary = null;
+    if ((!primary || primary.status !== 'ok') && collegiateKey) {
+      secondary = await requestWord(word, collegiateKey, API_BASES.collegiate);
+    }
+    if (primary && primary.status === 'ok') return primary;
+    if (secondary && secondary.status === 'ok') {
+      return { examples: secondary.examples, status: 'ok', pos: (primary && primary.pos) || secondary.pos };
+    }
+    if (primary) {
+      return { examples: primary.examples, status: primary.status, pos: primary.pos || (secondary ? secondary.pos : '') };
+    }
+    if (secondary) return secondary;
+    return { examples: [], status: 'none', pos: '' };
+  }
+
   async function getExamples(word) {
     const key = String(word || '').toLowerCase();
     if (!key) return { examples: [], status: 'none', cached: false, pos: '' };
@@ -92,14 +113,16 @@ function createExampleService({ getApiKey, loadCache, saveCache, fetchImpl = glo
     if (cached && typeof cached.pos === 'string') {
       return { examples: cached.examples, status: cached.status, cached: true, pos: cached.pos };
     }
-    if (!getApiKey()) {
+    const learnerKey = getApiKey();
+    const collegiateKey = getDictionaryApiKey ? getDictionaryApiKey() : '';
+    if (!learnerKey && !collegiateKey) {
       if (cached) return { examples: cached.examples, status: cached.status, cached: true, pos: '' };
       return { examples: [], status: 'no-key', cached: false, pos: '' };
     }
     if (!inflight.has(key)) {
       inflight.set(key, (async () => {
         try {
-          const result = await requestWord(word, getApiKey());
+          const result = await lookup(word, learnerKey, collegiateKey);
           const latest = loadCache();
           latest[key] = { examples: result.examples, status: result.status, pos: result.pos, fetchedAt: Date.now() };
           saveCache(latest);
@@ -121,4 +144,4 @@ function createExampleService({ getApiKey, loadCache, saveCache, fetchImpl = glo
   return { getExamples, prefetch };
 }
 
-module.exports = { API_BASE, cleanMarkup, extractExamples, extractPos, createExampleService };
+module.exports = { API_BASES, cleanMarkup, extractExamples, extractPos, createExampleService };

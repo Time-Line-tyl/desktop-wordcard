@@ -161,3 +161,60 @@ test('并发同词请求合并为一次', async () => {
   assert.strictEqual(calls, 1);
   assert.deepStrictEqual(a.examples, b.examples);
 });
+
+test("Learner's 未命中时回退 Collegiate", async () => {
+  const urls = [];
+  const service = createExampleService({
+    getApiKey: () => 'LK',
+    getDictionaryApiKey: () => 'CK',
+    loadCache: () => ({}),
+    saveCache: () => {},
+    fetchImpl: async (url) => {
+      urls.push(url);
+      if (url.includes('/learners/')) return { ok: true, json: async () => ['suggestion'] };
+      return { ok: true, json: async () => SAMPLE_PAYLOAD };
+    }
+  });
+  const result = await service.getExamples('apple');
+  assert.strictEqual(result.status, 'ok');
+  assert.strictEqual(result.examples.length, 2);
+  assert.strictEqual(urls.length, 2);
+  assert.ok(urls[0].includes('/learners/'));
+  assert.ok(urls[1].includes('/collegiate/'));
+});
+
+test("Learner's 命中时不请求 Collegiate", async () => {
+  const urls = [];
+  const service = createExampleService({
+    getApiKey: () => 'LK',
+    getDictionaryApiKey: () => 'CK',
+    loadCache: () => ({}),
+    saveCache: () => {},
+    fetchImpl: async (url) => {
+      urls.push(url);
+      return { ok: true, json: async () => SAMPLE_PAYLOAD };
+    }
+  });
+  const result = await service.getExamples('apple');
+  assert.strictEqual(result.status, 'ok');
+  assert.strictEqual(urls.length, 1);
+  assert.ok(urls[0].includes('/learners/'));
+});
+
+test('仅配置 Collegiate Key 时也能查询', async () => {
+  const urls = [];
+  const service = createExampleService({
+    getApiKey: () => '',
+    getDictionaryApiKey: () => 'CK',
+    loadCache: () => ({}),
+    saveCache: () => {},
+    fetchImpl: async (url) => {
+      urls.push(url);
+      return { ok: true, json: async () => SAMPLE_PAYLOAD };
+    }
+  });
+  const result = await service.getExamples('apple');
+  assert.strictEqual(result.status, 'ok');
+  assert.strictEqual(urls.length, 1);
+  assert.ok(urls[0].includes('/collegiate/'));
+});

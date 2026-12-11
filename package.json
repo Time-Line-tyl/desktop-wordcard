@@ -1,7 +1,7 @@
 {
   "name": "wordcard",
   "productName": "WordCard",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "Desktop word card widget for English vocabulary",
   "private": true,
   "main": "src/main/main.js",
