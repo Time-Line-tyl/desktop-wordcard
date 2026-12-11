@@ -107,22 +107,16 @@ html, body {
   font-size: 13px;
 }
 
-.back-meta {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 4px;
-}
-
-.back-meta .phonetic {
-  margin: 0;
-}
-
 .back-head {
   display: flex;
   align-items: baseline;
   gap: 8px;
   margin-top: 2px;
+  flex-wrap: wrap;
+}
+
+.back-head .phonetic {
+  margin: 0;
 }
 
 #back-word {
