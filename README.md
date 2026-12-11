@@ -10,6 +10,7 @@ Windows 桌面悬浮单词卡：内置考试词库、自动轮播、翻转看释
 - 评分「认识 / 模糊 / 不认识」→ 简化 Leitner 间隔重复（1/2/4/7/15 天、1 天、10 分钟）
 - Merriam-Webster Learner's 词典例句（本地缓存，断网/无 Key 时自动降级）
 - 托盘常驻；全局快捷键 Alt+W 显隐、Alt+N 下一词
+- 设置内「开机自启」开关（自动维护 Windows 启动项）
 - 学习进度与例句缓存存于 `%APPDATA%\wordcard\`
 
 ## 例句 API Key（免费）

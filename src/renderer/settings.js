@@ -17,6 +17,7 @@ const els = {
   opacity: document.getElementById('opacity'),
   opacityOut: document.getElementById('opacityOut'),
   size: document.getElementById('size'),
+  openAtLogin: document.getElementById('openAtLogin'),
   mwApiKey: document.getElementById('mwApiKey'),
   save: document.getElementById('save'),
   reset: document.getElementById('reset'),
@@ -50,6 +51,7 @@ function fill(config) {
   els.alwaysOnTop.checked = !!config.alwaysOnTop;
   els.opacity.value = String(Math.round((config.opacity ?? 0.9) * 100));
   els.size.value = config.size || 'standard';
+  els.openAtLogin.checked = !!config.openAtLogin;
   els.mwApiKey.value = config.mwApiKey || '';
   syncOutputs();
 }
@@ -77,6 +79,7 @@ els.save.addEventListener('click', async () => {
     alwaysOnTop: els.alwaysOnTop.checked,
     opacity: Number(els.opacity.value) / 100,
     size: els.size.value,
+    openAtLogin: els.openAtLogin.checked,
     mwApiKey: els.mwApiKey.value.trim()
   });
   if (result && result.ok) {

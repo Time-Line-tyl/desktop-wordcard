@@ -21,6 +21,7 @@ const DEFAULT_CONFIG = {
   opacity: 0.9,
   size: 'standard',
   mwApiKey: '',
+  openAtLogin: false,
   windowBounds: null
 };
 
@@ -36,6 +37,12 @@ let tray = null;
 let quitting = false;
 let lastShownDueWord = null;
 let progressSaveTimer = null;
+
+function applyLoginItem() {
+  const settings = { openAtLogin: !!config.openAtLogin, path: app.getPath('exe') };
+  if (!app.isPackaged) settings.args = [app.getAppPath()];
+  app.setLoginItemSettings(settings);
+}
 
 function booksKey() {
   return [...config.books].sort().join(',');
@@ -281,9 +288,11 @@ function registerIpc() {
     if (next.books.length === 0) return { ok: false, config };
     next.rotateIntervalSec = Math.min(60, Math.max(5, Number(next.rotateIntervalSec) || 5));
     next.opacity = Math.min(1, Math.max(0.4, Number(next.opacity) || 0.9));
+    next.openAtLogin = !!next.openAtLogin;
     if (!SIZES[next.size]) next.size = 'standard';
     config = next;
     store.save('config', config);
+    applyLoginItem();
     if (cardWindow && !cardWindow.isDestroyed()) applyWindowConfig(cardWindow);
     return { ok: true, config };
   });
@@ -316,6 +325,7 @@ function start() {
   }
 
   loadBooks();
+  applyLoginItem();
   exampleService = createExampleService({
     getApiKey: () => config.mwApiKey || '',
     loadCache: () => store.load('example-cache', {}),
