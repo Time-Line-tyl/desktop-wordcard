@@ -115,10 +115,25 @@ html, body {
   color: #5d6a82;
 }
 
+.back-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 2px;
+}
+
 #back-word {
-  margin: 2px 0 0;
+  margin: 0;
   font-size: 18px;
   font-weight: 600;
+}
+
+.pos-tag {
+  font-size: 11px;
+  color: #8f9bb3;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 4px;
+  padding: 1px 6px;
 }
 
 .translations {

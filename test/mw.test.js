@@ -2,10 +2,11 @@
 
 const { test } = require('node:test');
 const assert = require('node:assert');
-const { cleanMarkup, extractExamples, createExampleService } = require('../src/main/mw');
+const { cleanMarkup, extractExamples, extractPos, createExampleService } = require('../src/main/mw');
 
 const SAMPLE_PAYLOAD = [
   {
+    fl: 'noun',
     def: [
       {
         sseq: [[['sense', {
@@ -36,6 +37,14 @@ test('extractExamples 提取并清洗、去重、限量 2 条', () => {
   ]);
 });
 
+test('extractPos 提取并映射词性，去重限量', () => {
+  assert.strictEqual(extractPos([{ fl: 'noun' }, { fl: 'verb' }, { fl: 'noun' }]), 'n. / v.');
+  assert.strictEqual(extractPos([{ fl: 'adjective' }]), 'adj.');
+  assert.strictEqual(extractPos([{ fl: 'auxiliary verb' }]), 'v.');
+  assert.strictEqual(extractPos([{ notFl: true }, { fl: '' }]), '');
+  assert.strictEqual(extractPos([{ fl: 'noun' }, { fl: 'verb' }, { fl: 'adjective' }, { fl: 'adverb' }]), 'n. / v. / adj.');
+});
+
 test('无 key 时返回 no-key 且不发请求', async () => {
   let calls = 0;
   const service = createExampleService({
@@ -50,7 +59,7 @@ test('无 key 时返回 no-key 且不发请求', async () => {
 });
 
 test('缓存命中直接返回', async () => {
-  const cache = { apple: { examples: ['an apple a day'], status: 'ok', fetchedAt: 1 } };
+  const cache = { apple: { examples: ['an apple a day'], status: 'ok', pos: 'n.', fetchedAt: 1 } };
   const service = createExampleService({
     getApiKey: () => 'KEY',
     loadCache: () => cache,
@@ -59,10 +68,11 @@ test('缓存命中直接返回', async () => {
   });
   const result = await service.getExamples('Apple');
   assert.strictEqual(result.cached, true);
+  assert.strictEqual(result.pos, 'n.');
   assert.deepStrictEqual(result.examples, ['an apple a day']);
 });
 
-test('请求成功缓存并返回', async () => {
+test('请求成功缓存并返回（含词性）', async () => {
   const saved = [];
   const service = createExampleService({
     getApiKey: () => 'KEY',
@@ -73,8 +83,39 @@ test('请求成功缓存并返回', async () => {
   const result = await service.getExamples('apple');
   assert.strictEqual(result.status, 'ok');
   assert.strictEqual(result.examples.length, 2);
+  assert.strictEqual(result.pos, 'n.');
   assert.strictEqual(saved.length, 1);
   assert.ok(saved[0].apple && saved[0].apple.status === 'ok');
+  assert.strictEqual(saved[0].apple.pos, 'n.');
+});
+
+test('旧缓存缺少词性字段时重新请求并补全', async () => {
+  const saved = [];
+  let calls = 0;
+  const service = createExampleService({
+    getApiKey: () => 'KEY',
+    loadCache: () => ({ apple: { examples: ['legacy'], status: 'ok', fetchedAt: 1 } }),
+    saveCache: (data) => saved.push(data),
+    fetchImpl: async () => { calls += 1; return { ok: true, json: async () => SAMPLE_PAYLOAD }; }
+  });
+  const result = await service.getExamples('apple');
+  assert.strictEqual(calls, 1);
+  assert.strictEqual(result.cached, false);
+  assert.strictEqual(result.pos, 'n.');
+  assert.strictEqual(saved[0].apple.pos, 'n.');
+});
+
+test('无 key 但存在旧缓存时返回缓存例句、词性为空', async () => {
+  const service = createExampleService({
+    getApiKey: () => '',
+    loadCache: () => ({ apple: { examples: ['legacy'], status: 'ok', fetchedAt: 1 } }),
+    saveCache: () => {},
+    fetchImpl: async () => { throw new Error('should not fetch'); }
+  });
+  const result = await service.getExamples('apple');
+  assert.strictEqual(result.cached, true);
+  assert.deepStrictEqual(result.examples, ['legacy']);
+  assert.strictEqual(result.pos, '');
 });
 
 test('返回字符串数组视为查无结果并缓存 none', async () => {

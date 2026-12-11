@@ -6,6 +6,7 @@ const els = {
   phonetic: document.getElementById('phonetic'),
   bookTag: document.getElementById('book-tag'),
   backWord: document.getElementById('back-word'),
+  posTag: document.getElementById('pos-tag'),
   translations: document.getElementById('translations'),
   examples: document.getElementById('examples'),
   errorCard: document.getElementById('error-card')
@@ -76,6 +77,9 @@ function highlight(text, word) {
 
 function renderExamples(result) {
   if (!state.word) return;
+  const pos = result && typeof result.pos === 'string' ? result.pos : '';
+  els.posTag.textContent = pos;
+  els.posTag.classList.toggle('hidden', !pos);
   const examples = result && Array.isArray(result.examples) ? result.examples : [];
   if (examples.length > 0) {
     els.examples.innerHTML = examples
@@ -110,6 +114,8 @@ function applyWord(payload) {
   els.phonetic.textContent = payload.word.ph ? `/ ${payload.word.ph} /` : '';
   els.bookTag.textContent = payload.word.book || '';
   els.backWord.textContent = payload.word.w;
+  els.posTag.textContent = '';
+  els.posTag.classList.add('hidden');
   els.translations.innerHTML = '';
   for (const line of payload.word.tr) {
     const item = document.createElement('li');

@@ -2,6 +2,37 @@
 
 const API_BASE = 'https://www.dictionaryapi.com/api/v3/references/learners/json/';
 
+const POS_MAP = {
+  noun: 'n.',
+  verb: 'v.',
+  adjective: 'adj.',
+  adverb: 'adv.',
+  preposition: 'prep.',
+  conjunction: 'conj.',
+  pronoun: 'pron.',
+  determiner: 'det.',
+  interjection: 'interj.',
+  'auxiliary verb': 'v.',
+  'phrasal verb': 'phr. v.',
+  abbreviation: 'abbr.',
+  prefix: 'prefix',
+  suffix: 'suffix',
+  trademark: 'tm.'
+};
+
+function extractPos(payload, max = 3) {
+  const labels = [];
+  if (!Array.isArray(payload)) return '';
+  for (const entry of payload) {
+    if (!entry || typeof entry.fl !== 'string') continue;
+    const raw = entry.fl.trim();
+    if (!raw) continue;
+    const label = POS_MAP[raw.toLowerCase()] || raw;
+    if (!labels.includes(label)) labels.push(label);
+  }
+  return labels.slice(0, max).join(' / ');
+}
+
 function cleanMarkup(text) {
   return String(text)
     .replace(/\{(?:dxt|sx|a_link|i_link|d_link)\|([^|}]*)[^}]*\}/g, '$1')
@@ -47,29 +78,34 @@ function createExampleService({ getApiKey, loadCache, saveCache, fetchImpl = glo
       if (!Array.isArray(payload) || payload.length === 0) continue;
       if (payload.every((item) => typeof item === 'string')) continue;
       const examples = extractExamples(payload);
-      return { examples, status: examples.length > 0 ? 'ok' : 'none' };
+      const pos = extractPos(payload);
+      return { examples, status: examples.length > 0 ? 'ok' : 'none', pos };
     }
-    return { examples: [], status: 'none' };
+    return { examples: [], status: 'none', pos: '' };
   }
 
   async function getExamples(word) {
     const key = String(word || '').toLowerCase();
-    if (!key) return { examples: [], status: 'none', cached: false };
+    if (!key) return { examples: [], status: 'none', cached: false, pos: '' };
     const cache = loadCache();
-    if (cache[key]) {
-      return { examples: cache[key].examples, status: cache[key].status, cached: true };
+    const cached = cache[key];
+    if (cached && typeof cached.pos === 'string') {
+      return { examples: cached.examples, status: cached.status, cached: true, pos: cached.pos };
     }
-    if (!getApiKey()) return { examples: [], status: 'no-key', cached: false };
+    if (!getApiKey()) {
+      if (cached) return { examples: cached.examples, status: cached.status, cached: true, pos: '' };
+      return { examples: [], status: 'no-key', cached: false, pos: '' };
+    }
     if (!inflight.has(key)) {
       inflight.set(key, (async () => {
         try {
           const result = await requestWord(word, getApiKey());
           const latest = loadCache();
-          latest[key] = { examples: result.examples, status: result.status, fetchedAt: Date.now() };
+          latest[key] = { examples: result.examples, status: result.status, pos: result.pos, fetchedAt: Date.now() };
           saveCache(latest);
-          return { examples: result.examples, status: result.status, cached: false };
+          return { examples: result.examples, status: result.status, cached: false, pos: result.pos };
         } catch (err) {
-          return { examples: [], status: 'error', error: String((err && err.message) || err), cached: false };
+          return { examples: [], status: 'error', error: String((err && err.message) || err), cached: false, pos: '' };
         } finally {
           inflight.delete(key);
         }
@@ -85,4 +121,4 @@ function createExampleService({ getApiKey, loadCache, saveCache, fetchImpl = glo
   return { getExamples, prefetch };
 }
 
-module.exports = { API_BASE, cleanMarkup, extractExamples, createExampleService };
+module.exports = { API_BASE, cleanMarkup, extractExamples, extractPos, createExampleService };
