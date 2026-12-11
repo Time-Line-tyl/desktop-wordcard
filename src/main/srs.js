@@ -51,21 +51,34 @@ function pickNextWord({ words, progress, cursor, lastShownDueWord, now }) {
 function buildMergedList(selectedIds, bookMap) {
   const known = BOOK_ORDER.filter((id) => selectedIds.includes(id));
   const extra = selectedIds.filter((id) => !BOOK_ORDER.includes(id)).sort();
-  const seen = new Set();
-  const result = [];
+  const ordered = [];
   for (const id of known.concat(extra)) {
     const book = bookMap[id];
-    if (!book || !Array.isArray(book.words)) continue;
-    for (const word of book.words) {
-      const key = String(word.w || '').toLowerCase();
-      if (!key || seen.has(key)) continue;
-      seen.add(key);
-      result.push({
-        w: word.w,
-        ph: word.ph || '',
-        tr: Array.isArray(word.tr) ? word.tr : [],
-        book: book.name || id
-      });
+    if (book && Array.isArray(book.words) && book.words.length > 0) ordered.push({ id, book });
+  }
+  const cursors = ordered.map(() => 0);
+  const seen = new Set();
+  const result = [];
+  let active = ordered.length > 0;
+  while (active) {
+    active = false;
+    for (let i = 0; i < ordered.length; i += 1) {
+      const book = ordered[i].book;
+      while (cursors[i] < book.words.length) {
+        const word = book.words[cursors[i]];
+        cursors[i] += 1;
+        const key = String(word.w || '').toLowerCase();
+        if (!key || seen.has(key)) continue;
+        seen.add(key);
+        result.push({
+          w: word.w,
+          ph: word.ph || '',
+          tr: Array.isArray(word.tr) ? word.tr : [],
+          book: book.name || ordered[i].id
+        });
+        break;
+      }
+      if (cursors[i] < book.words.length) active = true;
     }
   }
   return result;

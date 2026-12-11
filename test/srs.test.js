@@ -87,13 +87,25 @@ test('空词表返回 null', () => {
   assert.strictEqual(result.word, null);
 });
 
-test('合并词表：固定顺序、按小写去重、跳过缺失词库', () => {
+test('合并词表：词库交错混合、按小写去重、跳过缺失词库', () => {
   const bookMap = {
     cet4: { name: 'CET-4', words: [{ w: 'apple', ph: 'a', tr: ['苹果'] }, { w: 'Word', ph: 'w', tr: ['单词'] }] },
     cet6: { name: 'CET-6', words: [{ w: 'word', ph: 'w2', tr: ['重复'] }, { w: 'banana', ph: 'b', tr: ['香蕉'] }] }
   };
   const merged = buildMergedList(['cet6', 'cet4', 'ielts'], bookMap);
-  assert.deepStrictEqual(merged.map((w) => w.w), ['apple', 'Word', 'banana']);
+  assert.deepStrictEqual(merged.map((w) => w.w), ['apple', 'word', 'banana']);
   assert.strictEqual(merged[0].book, 'CET-4');
+  assert.strictEqual(merged[1].book, 'CET-6');
   assert.strictEqual(merged[2].book, 'CET-6');
+});
+
+test('合并词表：多词库逐词轮转交替', () => {
+  const bookMap = {
+    cet4: { name: 'CET-4', words: [{ w: 'a1' }, { w: 'a2' }] },
+    cet6: { name: 'CET-6', words: [{ w: 'b1' }, { w: 'b2' }] },
+    kaoyan: { name: '考研', words: [{ w: 'c1' }] }
+  };
+  const merged = buildMergedList(['cet4', 'cet6', 'kaoyan'], bookMap);
+  assert.deepStrictEqual(merged.map((w) => w.w), ['a1', 'b1', 'c1', 'a2', 'b2']);
+  assert.deepStrictEqual(merged.map((w) => w.book), ['CET-4', 'CET-6', '考研', 'CET-4', 'CET-6']);
 });
