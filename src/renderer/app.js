@@ -6,6 +6,7 @@ const els = {
   phonetic: document.getElementById('phonetic'),
   bookTag: document.getElementById('book-tag'),
   backWord: document.getElementById('back-word'),
+  backPhonetic: document.getElementById('back-phonetic'),
   posTag: document.getElementById('pos-tag'),
   translations: document.getElementById('translations'),
   examples: document.getElementById('examples'),
@@ -114,6 +115,7 @@ function applyWord(payload) {
   els.phonetic.textContent = payload.word.ph ? `/ ${payload.word.ph} /` : '';
   els.bookTag.textContent = payload.word.book || '';
   els.backWord.textContent = payload.word.w;
+  els.backPhonetic.textContent = payload.word.ph ? `/ ${payload.word.ph} /` : '';
   els.posTag.textContent = '';
   els.posTag.classList.add('hidden');
   els.translations.innerHTML = '';
