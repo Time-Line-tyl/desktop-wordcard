@@ -33,9 +33,10 @@ npm run dist     # 打包 NSIS 安装包（dist/）
 
 ## 数据来源与许可
 
-- 词库数据来自开源项目 [qwerty-learner](https://github.com/RealKai42/qwerty-learner)（GPL-3.0），经 `scripts/fetch-wordbooks.mjs` 转换后打包。
-- 例句来自 Merriam-Webster Learner's Dictionary API（免费账号，非商业用途）。
-- 本项目仅个人使用。
+- 本仓库以 [GPL-3.0](LICENSE) 许可证开源。
+- 词库数据来自开源项目 [qwerty-learner](https://github.com/RealKai42/qwerty-learner)（GPL-3.0），经 `scripts/fetch-wordbooks.mjs` 转换后打包，遵循其许可证。
+- 例句来自 Merriam-Webster Learner's Dictionary API（免费账号，非商业用途）；例句不随仓库分发，仅本地缓存。
+- 仅用于个人学习使用。
 
 ## 手动冒烟清单
 
