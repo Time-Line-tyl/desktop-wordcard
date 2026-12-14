@@ -133,6 +133,11 @@ function applyWindowConfig(win) {
   const bounds = win.getBounds();
   if (bounds.width !== size.width || bounds.height !== size.height) {
     win.setSize(size.width, size.height, false);
+    const area = screen.getDisplayMatching(win.getBounds()).workArea;
+    const next = win.getBounds();
+    const x = Math.min(Math.max(next.x, area.x), area.x + area.width - size.width);
+    const y = Math.min(Math.max(next.y, area.y), area.y + area.height - size.height);
+    if (x !== next.x || y !== next.y) win.setPosition(x, y, false);
   }
   win.setAlwaysOnTop(!!config.alwaysOnTop, 'screen-saver');
   win.webContents.send('config-changed', config);

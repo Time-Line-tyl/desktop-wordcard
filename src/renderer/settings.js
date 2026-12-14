@@ -68,6 +68,15 @@ function flash(message) {
 els.rotateIntervalSec.addEventListener('input', syncOutputs);
 els.opacity.addEventListener('input', syncOutputs);
 
+els.size.addEventListener('change', async () => {
+  const result = await window.api.updateConfig({ size: els.size.value });
+  if (result && result.ok) {
+    flash('尺寸已应用');
+  } else {
+    flash('应用失败');
+  }
+});
+
 els.save.addEventListener('click', async () => {
   const books = Array.from(els.books.querySelectorAll('input:checked')).map((input) => input.value);
   if (books.length === 0) {
