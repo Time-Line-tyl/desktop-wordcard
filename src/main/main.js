@@ -132,7 +132,10 @@ function applyWindowConfig(win) {
   const size = SIZES[config.size] || SIZES.standard;
   const bounds = win.getBounds();
   if (bounds.width !== size.width || bounds.height !== size.height) {
+    // Windows 上 resizable:false 的窗口重复 setSize 会静默失效，需临时放开
+    win.setResizable(true);
     win.setSize(size.width, size.height, false);
+    win.setResizable(false);
     const area = screen.getDisplayMatching(win.getBounds()).workArea;
     const next = win.getBounds();
     const x = Math.min(Math.max(next.x, area.x), area.x + area.width - size.width);
